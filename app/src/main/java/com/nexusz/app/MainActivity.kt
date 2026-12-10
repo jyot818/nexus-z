@@ -187,7 +187,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         })
 
         requestRuntimePermissions()
-        ContextCompat.startForegroundService(this, Intent(this, KeepAliveService::class.java))
         web.loadUrl("https://$host/assets/index.html")
     }
 
