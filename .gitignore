@@ -1,0 +1,14 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.iml
+.local/
+.cxx/
+*.apk
+*.aab
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.log
