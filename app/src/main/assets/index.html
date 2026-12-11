@@ -777,5 +777,45 @@ window.onload = () => { loadSeen(); initLock(); updateSoundToggleUI(); updateStr
 <script>
 if ('serviceWorker' in navigator && !window.NativeBridge) { navigator.serviceWorker.register('./sw.js').then(() => console.log('✅ Service Worker registered')).catch(err => console.log('❌ Service Worker failed', err)); }
 </script>
+  <script>
+// Real-time status polling fix
+function startRealTimeStatus() {
+    if (window._realTimePoller) clearInterval(window._realTimePoller);
+    window._realTimePoller = setInterval(() => {
+        if (typeof renderChats === 'function') renderChats();
+        if (typeof renderContacts === 'function') renderContacts();
+    }, 2000); // Har 2 second mein UI update karega
+}
+
+// Auto-connect sab contacts se jab peer open ho
+const originalInitPeer = window.initPeer;
+if (typeof initPeer === 'function') {
+    // Agar initPeer already run ho chuka hai toh manually call karo
+    if (peer && peer.id) {
+        const contacts = typeof getContacts === 'function' ? getContacts() : [];
+        contacts.forEach(c => {
+            if (c.peerId && c.peerId !== myPeerId && !connections[c.peerId]) {
+                if (typeof connectToPeer === 'function') connectToPeer(c.peerId);
+            }
+        });
+        startRealTimeStatus();
+    }
+}
+
+// Peer open hone par auto connect
+if (typeof peer !== 'undefined' && peer) {
+    peer.on('open', () => {
+        setTimeout(() => {
+            const contacts = typeof getContacts === 'function' ? getContacts() : [];
+            contacts.forEach(c => {
+                if (c.peerId && c.peerId !== myPeerId && !connections[c.peerId]) {
+                    if (typeof connectToPeer === 'function') connectToPeer(c.peerId);
+                }
+            });
+            startRealTimeStatus();
+        }, 1000);
+    });
+}
+</script>
 </body>
 </html>
