@@ -101,6 +101,27 @@ class MeshManager(
         }
     }
 
+    // ✅ FIX: object : Runnable use kiya taaki "this" Runnable ko refer kare
+    private val refreshTask = object : Runnable {
+        override fun run() {
+            if (endpoints.isEmpty()) {
+                Log.d("MeshManager", "🔄 Refreshing... (endpoints: ${endpoints.size})")
+                try {
+                    if (discoveryStarted) {
+                        client.stopDiscovery()
+                        client.startDiscovery(
+                            serviceId, discCb,
+                            DiscoveryOptions.Builder().setStrategy(strategy).build()
+                        )
+                    }
+                } catch (e: Exception) {
+                    Log.e("MeshManager", "❌ Refresh failed", e)
+                }
+            }
+            handler.postDelayed(this, 3000)
+        }
+    }
+
     fun start(name: String) {
         Log.d("MeshManager", "🚀 Starting mesh: $name")
         Log.d("MeshManager", "   Service ID: $serviceId")
@@ -135,24 +156,9 @@ class MeshManager(
             discoveryStarted = false
         }
 
-        refreshRunnable = Runnable {
-            if (endpoints.isEmpty()) {
-                Log.d("MeshManager", "🔄 Refreshing... (endpoints: ${endpoints.size})")
-                try {
-                    if (discoveryStarted) {
-                        client.stopDiscovery()
-                        client.startDiscovery(
-                            serviceId, discCb,
-                            DiscoveryOptions.Builder().setStrategy(strategy).build()
-                        )
-                    }
-                } catch (e: Exception) {
-                    Log.e("MeshManager", "❌ Refresh failed", e)
-                }
-            }
-            handler.postDelayed(this, 3000)
-        }
-        handler.postDelayed(refreshRunnable!!, 3000)
+        // ✅ FIX: refreshTask use kiya
+        refreshRunnable = refreshTask
+        handler.postDelayed(refreshTask, 3000)
     }
 
     fun broadcast(json: String): Int {
