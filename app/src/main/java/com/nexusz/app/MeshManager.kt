@@ -23,10 +23,8 @@ class MeshManager(
     private val endpoints: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val pendingConnections: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private var myName = "nx"
-    
-    // Simplified service ID
     private val serviceId = "nexusz"
-    private val strategy = Strategy.P2P_STAR  // Better for discovery
+    private val strategy = Strategy.P2P_STAR
     private val strategyName = "P2P_STAR"
 
     private val handler = Handler(Looper.getMainLooper())
@@ -113,7 +111,6 @@ class MeshManager(
         connectionState = ConnectionState.CONNECTING
         onConnectionStateChanged(connectionState)
 
-        // Start advertising
         try {
             client.startAdvertising(
                 myName, serviceId, connCb,
@@ -126,7 +123,6 @@ class MeshManager(
             advertisingStarted = false
         }
 
-        // Start discovery
         try {
             client.startDiscovery(
                 serviceId, discCb,
@@ -139,7 +135,6 @@ class MeshManager(
             discoveryStarted = false
         }
 
-        // Refresh every 3 seconds
         refreshRunnable = Runnable {
             if (endpoints.isEmpty()) {
                 Log.d("MeshManager", "🔄 Refreshing... (endpoints: ${endpoints.size})")
