@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 class KeepAliveService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "NexusZ_KeepAlive_Channel"
+        const val CHANNEL_ID = "NexusZ_KeepAlive"
         const val NOTIFICATION_ID = 101
     }
 
@@ -22,21 +22,30 @@ class KeepAliveService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
-        acquireWakeLock()
+        try {
+            createNotificationChannel()
+            acquireWakeLock()
+            Log.d("KeepAliveService", "✅ Service created")
+        } catch (e: Exception) {
+            Log.e("KeepAliveService", "❌ onCreate failed", e)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("NEXUS-Z Mesh Active")
-            .setContentText("Running in background to relay messages...")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+        try {
+            val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("NEXUS-Z Active")
+                .setContentText("Secure messaging running")
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setOngoing(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
 
-        startForeground(NOTIFICATION_ID, notification)
-        Log.d("KeepAliveService", "✅ Service started")
+            startForeground(NOTIFICATION_ID, notification)
+            Log.d("KeepAliveService", "✅ Foreground service started")
+        } catch (e: Exception) {
+            Log.e("KeepAliveService", "❌ onStartCommand failed", e)
+        }
 
         return START_STICKY
     }
@@ -45,35 +54,47 @@ class KeepAliveService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        releaseWakeLock()
-        Log.d("KeepAliveService", "🛑 Service destroyed")
+        try {
+            releaseWakeLock()
+            Log.d("KeepAliveService", "🛑 Service destroyed")
+        } catch (e: Exception) {
+            Log.e("KeepAliveService", "❌ onDestroy failed", e)
+        }
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Mesh Background Service",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            channel.description = "Keeps NEXUS-Z running for Mesh Relay"
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "Background Service",
+                    NotificationManager.IMPORTANCE_LOW
+                )
+                channel.description = "Keeps NEXUS-Z running"
+                val manager = getSystemService(NotificationManager::class.java)
+                manager?.createNotificationChannel(channel)
+            }
+        } catch (e: Exception) {
+            Log.e("KeepAliveService", "Channel creation failed", e)
         }
     }
 
     private fun acquireWakeLock() {
-        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = powerManager.newWakeLock(
-            PowerManager.PARTIAL_WAKE_LOCK,
-            "NexusZ::KeepAliveWakeLock"
-        )
-        wakeLock?.acquire(10 * 60 * 1000L)
-        Log.d("KeepAliveService", "🔒 Wake lock acquired")
+        try {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = powerManager.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "NexusZ::KeepAliveWakeLock"
+            )
+            wakeLock?.acquire(10 * 60 * 1000L)
+        } catch (e: Exception) {
+            Log.e("KeepAliveService", "Wake lock failed", e)
+        }
     }
 
     private fun releaseWakeLock() {
-        wakeLock?.release()
-        Log.d("KeepAliveService", "🔓 Wake lock released")
+        try {
+            wakeLock?.release()
+        } catch (e: Exception) {}
     }
 }
