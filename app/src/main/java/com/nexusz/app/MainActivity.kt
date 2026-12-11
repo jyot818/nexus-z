@@ -93,6 +93,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Start background service
+        startBackgroundService()
+        
         Notifs.ensure(this)
 
         try { audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager } catch (e: Exception) { audioManager = null }
@@ -188,6 +192,20 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         requestRuntimePermissions()
         web.loadUrl("https://$host/assets/index.html")
+    }
+
+    private fun startBackgroundService() {
+        try {
+            val serviceIntent = Intent(this, KeepAliveService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+            Log.d("MainActivity", "✅ Background service started")
+        } catch (e: Exception) {
+            Log.e("MainActivity", "❌ Service start failed", e)
+        }
     }
 
     private fun checkBatteryOptimization() {
